@@ -1,0 +1,321 @@
+# 3 jobs in Coach Companion, walked by agents that saw only the screen. Read measured-jobs.md first.
+# Schema and rules: https://github.com/byronwall/srcly/blob/main/docs/journeys/README.md
+map: measured-jobs
+title: Coach Companion jobs, measured
+subtitle: Jobs that agents tried in the running app, with the odds given before they tried
+modalities:
+  - click
+verbs:
+  - Click
+  - Drag
+  - Read
+  - Type
+context:
+  "Data: an invented team of twelve. Window: 1280 by 800. Each p was written from the code before the app
+  was opened and has not been changed to fit the runs. Each scenario's note says what six agent runs did. The table
+  and the fixes are in measured-jobs.md."
+surfaces:
+  nav:
+    title: Side navigation
+    group: shell
+    global: true
+    controls:
+      - team and season name
+      - Dashboard
+      - Games
+      - Roster
+      - Positions
+      - Users
+    note: The team and season name are fixed in the data file; no screen edits them.
+    files:
+      - app/src/components/soccer/AppShell.tsx
+    capability: team-data
+  dashboard:
+    title: Dashboard
+    group: season
+    controls:
+      - Review game plan
+      - View all games
+      - Plan a game
+      - Open schedule
+      - Print
+      - Planned season minutes
+    files:
+      - app/src/components/soccer/DashboardPage.tsx
+    capability: dashboard
+  roster:
+    title: Roster
+    group: season
+    controls:
+      - player table
+      - Add player
+      - edit
+      - active toggle
+      - color
+      - remove
+    note: One roster for the whole file. Active means "asked about games".
+    files:
+      - app/src/components/soccer/RosterPage.tsx
+    capability: roster-players
+  game:
+    title: Game page
+    group: game
+    controls:
+      - logistics
+      - In
+      - Out
+      - All in
+      - Capacity
+      - Build schedule
+      - Edit game
+      - Delete game
+    files:
+      - app/src/components/soccer/GamePages.tsx
+      - app/src/components/soccer/ScheduledGamePlanningDetails.tsx
+    capability: game-availability
+  schedule:
+    title: Schedule editor
+    group: game
+    controls:
+      - Fill all
+      - by position / by player
+      - drag to swap
+      - locks
+      - undo
+      - quality popover
+      - Season impact
+      - Publish schedule
+      - Edit again
+      - Print
+      - Game day
+    files:
+      - app/src/components/soccer/SchedulePage.tsx
+      - app/src/components/soccer/ScheduleToolbar.tsx
+      - app/src/components/soccer/ScheduleGrids.tsx
+      - app/src/components/soccer/ScheduleAssignmentDialog.tsx
+      - app/src/components/soccer/SeasonImpactTable.tsx
+    capability: schedule-edit
+  print:
+    title: Print view
+    group: game
+    controls:
+      - printable grid
+      - position guide
+    files:
+      - app/src/components/soccer/PrintPage.tsx
+    capability: schedule-publish
+groups:
+  shell: On every screen
+  season: The season
+  game: One game
+transitions:
+  - from: nav
+    to: dashboard
+    label: Dashboard
+  - from: nav
+    to: roster
+    label: Roster
+  - from: dashboard
+    to: game
+    label: Review game plan
+  - from: dashboard
+    to: schedule
+    label: Open schedule
+  - from: dashboard
+    to: print
+    label: Print
+  - from: game
+    to: schedule
+    label: Build schedule
+  - from: schedule
+    to: print
+    label: Print
+scenarios:
+  - id: plan_next_game
+    title: Plan and run the next game
+    who: Byron or the assistant coach, the day before a fall game
+    question: Who is coming, what is the rotation, and is it on paper for the sideline?
+    expect:
+      - value: A published plan and a printout
+        where: Schedule editor › Publish schedule, then Print
+    paths:
+      - name: Click through today
+        kind: click
+        steps:
+          - at: dashboard
+            verbs:
+              - Click
+            do: the next match card
+            see: The game page with every player's answer
+            p: 0.9
+            why: The next match is the first card.
+          - at: game
+            verbs:
+              - Click
+            do: In or Out for each player
+            see: Readiness turns ready at seven available
+            p: 0.9
+            why: Each row has the three answers side by side.
+          - at: schedule
+            verbs:
+              - Click
+            do: Build schedule then Generate
+            see: A full eight-segment grid with quality notes
+            p: 0.85
+            why: The button names the job.
+          - at: schedule
+            verbs:
+              - Click
+            do: Publish
+            see: The plan turns read-only and published
+            p: 0.85
+            why: Publish is in the toolbar once the draft is valid.
+          - at: print
+            verbs:
+              - Click
+            do: Print
+            see: The printable grid and position guide
+            p: 0.9
+            why: Print sits next to Publish.
+    note:
+      "Measured 6 of 6 agent runs done. Every run finished, in about 20 actions. Twelve of them set players
+      one at a time: All in sits under the player list, off the first screen, and no run used it. Four of six runs
+      opened Plan a game first, which starts a new game."
+    wrong_turns: []
+  - id: swap_two_players
+    title: Swap two players in one segment of a published plan
+    who: A coach two days before a game, with the plan already published
+    question: Two girls should trade places for seven minutes. How do I change only that and keep the plan final?
+    expect:
+      - value: The published plan has the two players swapped in that segment only
+        where: Schedule editor
+    paths:
+      - name: Drag one onto the other
+        kind: click
+        steps:
+          - at: schedule
+            via:
+              - dashboard
+            verbs:
+              - Click
+            do: Open schedule on the next match card
+            see: The published grid, read-only
+            p: 0.85
+            why: A secondary button in the first card, and its label names the thing.
+          - at: schedule
+            verbs:
+              - Click
+            do: Edit again
+            see: The grid turns into a draft copy with live cells
+            p: 0.9
+            why: The first solid button in the toolbar, and two lines of text on the page name it.
+          - at: schedule
+            verbs:
+              - Drag
+            do: one player onto the other inside the segment's column
+            see: The two names trade cells
+            p: 0.7
+            hidden: drag
+            told: "Hint line above the grid: drag within a segment to swap"
+            why: The cells carry no drag mark. The hint is small muted text under a long legend.
+          - at: schedule
+            verbs:
+              - Click
+            do: Publish schedule
+            see: The badge turns from valid draft to published
+            p: 0.85
+            why: The same Publish as in plan_next_game. A coach who thinks the edit already counts stops here.
+      - name: Click a cell and pick the other player
+        kind: click
+        steps:
+          - at: schedule
+            via:
+              - dashboard
+            verbs:
+              - Click
+            do: Open schedule on the next match card
+            p: 0.85
+            why: As in the drag path.
+          - at: schedule
+            verbs:
+              - Click
+            do: Edit again
+            p: 0.9
+            why: As in the drag path.
+          - at: schedule
+            verbs:
+              - Click
+            do: one of the two cells
+            see: The Change assignment dialog
+            p: 0.85
+            why: A cell is a button, and the hint line says to select a cell.
+          - at: schedule
+            verbs:
+              - Click
+            do: the other player's name in the dialog
+            see: The two names trade cells
+            p: 0.9
+            why: The dialog says that a player already on the field swaps, but the title says only Change assignment.
+          - at: schedule
+            verbs:
+              - Click
+            do: Publish schedule
+            p: 0.85
+            why: As in the drag path.
+    wrong_turns:
+      - at: schedule
+        turn: Leaves after the swap without publishing
+        cost: The printout and the game day tracker keep the old plan
+    note:
+      Measured 6 of 6 agent runs done. Every run dragged one player onto the other. The drag also added locks
+      nobody asked for, and all six runs removed them before they published.
+  - id: least_goalkeeper
+    title: Find who has been in goal least this season
+    who: A coach choosing the next goalkeeper
+    question: Over the finished games, who has the fewest minutes in goal, and how many?
+    expect:
+      - value: The player with the smallest Goalkeeper figure before this game
+        where: Schedule editor › Season impact
+    paths:
+      - name: Season impact under the next game's plan
+        kind: click
+        steps:
+          - at: schedule
+            via:
+              - dashboard
+            verbs:
+              - Click
+            do: Open schedule on the next match card
+            see: The next game's grid
+            p: 0.55
+            why:
+              Nothing on the dashboard says that season totals by role sit under one game's schedule. Its own
+              Planned season minutes card and the Roster link both look closer to the question.
+          - at: schedule
+            verbs:
+              - Read
+            do: down the page to Season impact
+            see: A table of players by role
+            p: 0.8
+            why:
+              Seven position rows and five substitute rows push the table well below the fold, with no link to
+              it.
+          - at: schedule
+            verbs:
+              - Read
+            do: the smallest second number in the Goalkeeper column
+            see: One player with fewer minutes than the rest
+            p: 0.75
+            why:
+              Each cell holds two numbers. The large one is this game; the season figure is the small grey one,
+              twelve rows long and not sorted.
+    wrong_turns:
+      - at: roster
+        turn: Opens each player's profile and compares them by hand
+        cost: Twelve pages; right, but slow
+      - at: dashboard
+        turn: Answers from Planned season minutes
+        cost: That is all field time, not time in goal
+    note:
+      Measured 6 of 6 agent runs done. No run found Season impact, the table that has the answer. Runs added
+      up four game plans or opened all twelve player profiles.

@@ -1,0 +1,20 @@
+{
+  "map": "docs/journeys/measured-jobs.yaml",
+  "stamped": "2026-12-22T05:49:02+00:00",
+  "map_hash": "cb82901c7bbdf6d672a421ba682a6a8effebd66fd73a56584b03ff296d11ca97",
+  "commit": "17cc9905f0b2696c8d0d390d13823e12fcb9ed48",
+  "files": {
+    "app/src/components/soccer/AppShell.tsx": "8646dac935c71ad11ae9d931637f9c8b2bf7e2c7a8d125d1ff608d93c84c4860",
+    "app/src/components/soccer/DashboardPage.tsx": "a60574621dd0a768748abfe93639b55e43dedb3c30911793bce96daf4ebf8aa0",
+    "app/src/components/soccer/GamePages.tsx": "df9e2b10d45ca03c13b54087cde0a20210336ca7cb03eb3aa4780a51e7e4252d",
+    "app/src/components/soccer/PrintPage.tsx": "0379a594353d256a538549e5a6570ee9bdc492276c2892dcd433962552f0dd2a",
+    "app/src/components/soccer/RosterPage.tsx": "9fbb3abeced7efae9d5c2d10131115a268175aa1f678aaf78f295dc0b2c3adf1",
+    "app/src/components/soccer/ScheduleAssignmentDialog.tsx": "ce5e97bf46b566cfa47ba0c0f15201195ef72de4c26fd394032509b2b8f13349",
+    "app/src/components/soccer/ScheduleGrids.tsx": "84dffc2a3fa33103f337641ef96e4e2ee4594f46841e5abfc23cc805784c9f52",
+    "app/src/components/soccer/SchedulePage.tsx": "c53fdc5bf6b2d599e895cb4b8163b1d49df040563f0192fc43e5376d62128e0c",
+    "app/src/components/soccer/ScheduleToolbar.tsx": "3941c8a6e1f2bde88d299be22509ef5480032fdb3c9e7efe006db7db2e448e36",
+    "app/src/components/soccer/ScheduledGamePlanningDetails.tsx": "317351f00256bc5ba2cfe75d6462a5c7eae3267c22173d69a0798ee375cd0a07",
+    "app/src/components/soccer/SeasonImpactTable.tsx": "e22044ee1dcc63c768ad3f215b56bc047a90dee60c55b015854c4e096a112ef5"
+  },
+  "proposals": {}
+}
